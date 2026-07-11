@@ -1,0 +1,87 @@
+{% extends "admin/layout.html" %}
+{% block title %}RSVPs{% endblock %}
+{% block page_title %}RSVPs{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid" style="grid-template-columns:1fr 360px">
+  <div class="card glass">
+    <div class="card-header">
+      <h3><i class="bi bi-calendar-check-fill"></i> All RSVPs</h3>
+      <form method="GET" class="search-form" action="{{ url_for('admin.rsvps') }}">
+        <input type="text" name="search" placeholder="Search by name or email..." value="{{ search }}" class="search-input">
+        <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+      </form>
+    </div>
+    <div class="card-body p-0">
+      <div class="rsvp-list">
+        {% for rsvp in rsvps %}
+        <div class="rsvp-item">
+          <div class="rsvp-avatar">{{ rsvp.full_name[:1].upper() }}</div>
+          <div class="rsvp-info">
+            <div class="rsvp-name">{{ rsvp.full_name }}</div>
+            <div class="rsvp-meta">
+              <span><i class="bi bi-envelope"></i> {{ rsvp.email }}</span>
+              {% if rsvp.phone %}
+              <span><i class="bi bi-telephone"></i> {{ rsvp.phone }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="rsvp-event">
+            <div class="rsvp-event-name">{{ rsvp.event_title or 'General' }}</div>
+            <div class="rsvp-date">{{ rsvp.created_at.strftime('%b %d, %Y %I:%M %p') }}</div>
+          </div>
+          <button class="rsvp-delete" onclick="if(confirm('Delete this RSVP?')){fetch('{{ url_for('admin.delete_rsvp', id=rsvp.id) }}',{method:'POST'}).then(()=>location.reload())}" title="Delete"><i class="bi bi-trash"></i></button>
+        </div>
+        {% else %}
+        <div class="rsvp-empty">
+          <i class="bi bi-inbox"></i>
+          <p>No RSVPs yet</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-footer">
+      <div class="pagination">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('admin.rsvps', page=pagination.prev_num, search=search) }}" class="page-link"><i class="bi bi-chevron-left"></i></a>
+        {% endif %}
+        {% for p in pagination.iter_pages() %}
+          {% if p %}
+            <a href="{{ url_for('admin.rsvps', page=p, search=search) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+          {% else %}
+            <span class="page-link dots">...</span>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <a href="{{ url_for('admin.rsvps', page=pagination.next_num, search=search) }}" class="page-link"><i class="bi bi-chevron-right"></i></a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card glass">
+    <div class="card-header">
+      <h3><i class="bi bi-gear-fill"></i> RSVP Settings</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('admin.update_rsvp_settings') }}">
+        <div class="form-group">
+          <label>Google Form URL</label>
+          <input type="url" name="rsvp_google_form_url" value="{{ google_form_url }}" placeholder="https://docs.google.com/forms/..." style="width:100%;padding:11px 14px;background:rgba(255,255,255,0.04);border:1.5px solid var(--border-color);border-radius:8px;color:var(--text-primary);font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:var(--transition)">
+          <p style="font-size:12px;color:var(--text-muted);margin-top:6px">When set, RSVP buttons will redirect to this Google Form instead of showing the built-in form.</p>
+        </div>
+        <button type="submit" class="btn-primary w-full"><i class="bi bi-save"></i> Save Settings</button>
+      </form>
+      {% if google_form_url %}
+      <hr class="divider">
+      <div style="text-align:center">
+        <p style="font-size:13px;color:var(--success);margin-bottom:8px"><i class="bi bi-check-circle-fill"></i> Google Form is active</p>
+        <a href="{{ google_form_url }}" target="_blank" class="btn-outline" style="font-size:13px;padding:8px 16px">Open Form <i class="bi bi-box-arrow-up-right"></i></a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

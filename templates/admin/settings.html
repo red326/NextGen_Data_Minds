@@ -1,0 +1,157 @@
+{% extends "admin/layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+  <div class="card glass">
+    <div class="card-header">
+      <h3><i class="bi bi-person-circle"></i> Admin Profile</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('admin.settings') }}" class="settings-form">
+        <input type="hidden" name="action" value="profile">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" value="{{ current_user.username }}" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="{{ current_user.email }}" required>
+        </div>
+        <hr class="divider">
+        <h4 style="margin-bottom:16px;font-size:14px;color:var(--text-secondary)">Change Password</h4>
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" name="password" placeholder="Enter current password">
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" name="new_password" placeholder="Enter new password">
+        </div>
+        <button type="submit" class="btn-primary"><i class="bi bi-check-lg"></i> Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card glass">
+    <div class="card-header">
+      <h3><i class="bi bi-link-45deg"></i> Site Settings</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('admin.settings') }}" class="settings-form">
+        <input type="hidden" name="action" value="site">
+
+        <h4 style="margin-bottom:16px;font-size:14px;color:var(--text-secondary)">Social Links (Join Modal)</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>WhatsApp URL</label>
+            <input type="url" name="whatsapp_url" value="{{ site_settings.get('whatsapp_url', '#') }}" placeholder="https://chat.whatsapp.com/...">
+          </div>
+          <div class="form-group">
+            <label>Discord URL</label>
+            <input type="url" name="discord_url" value="{{ site_settings.get('discord_url', '#') }}" placeholder="https://discord.gg/...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Instagram URL</label>
+            <input type="url" name="instagram_url" value="{{ site_settings.get('instagram_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>Facebook URL</label>
+            <input type="url" name="facebook_url" value="{{ site_settings.get('facebook_url', '#') }}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>X (Twitter) URL</label>
+            <input type="url" name="twitter_url" value="{{ site_settings.get('twitter_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="url" name="linkedin_url" value="{{ site_settings.get('linkedin_url', '#') }}">
+          </div>
+        </div>
+
+        <hr class="divider">
+        <h4 style="margin-bottom:16px;font-size:14px;color:var(--text-secondary)">Footer Links</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Discord URL</label>
+            <input type="url" name="footer_discord_url" value="{{ site_settings.get('footer_discord_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>GitHub URL</label>
+            <input type="url" name="footer_github_url" value="{{ site_settings.get('footer_github_url', '#') }}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>X (Twitter) URL</label>
+            <input type="url" name="footer_twitter_url" value="{{ site_settings.get('footer_twitter_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>YouTube URL</label>
+            <input type="url" name="footer_youtube_url" value="{{ site_settings.get('footer_youtube_url', '#') }}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Blog URL</label>
+            <input type="url" name="blog_url" value="{{ site_settings.get('blog_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>Docs URL</label>
+            <input type="url" name="docs_url" value="{{ site_settings.get('docs_url', '#') }}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Community Guide URL</label>
+            <input type="url" name="community_guide_url" value="{{ site_settings.get('community_guide_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>Privacy Policy URL</label>
+            <input type="url" name="privacy_url" value="{{ site_settings.get('privacy_url', '#') }}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Terms of Service URL</label>
+            <input type="url" name="terms_url" value="{{ site_settings.get('terms_url', '#') }}">
+          </div>
+          <div class="form-group">
+            <label>Footer Description</label>
+            <input type="text" name="footer_description" value="{{ site_settings.get('footer_description', 'Empowering creators worldwide. Built with passion, driven by community.') }}">
+          </div>
+        </div>
+
+        <hr class="divider">
+        <h4 style="margin-bottom:16px;font-size:14px;color:var(--text-secondary)">Contact Information</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Contact Email</label>
+            <input type="email" name="contact_email" value="{{ site_settings.get('contact_email', 'community@nextgendataminds.com') }}">
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" name="contact_location" value="{{ site_settings.get('contact_location', 'India \u2014 Online-first community') }}">
+          </div>
+        </div>
+
+        <hr class="divider">
+        <h4 style="margin-bottom:16px;font-size:14px;color:var(--text-secondary)">Statistics</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Users</label>
+            <input type="number" name="user_count" value="{{ site_settings.get('user_count', '0') }}" placeholder="0">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary"><i class="bi bi-check-lg"></i> Save Site Settings</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

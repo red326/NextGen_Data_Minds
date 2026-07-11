@@ -1,0 +1,198 @@
+{% extends "admin/layout.html" %}
+{% block title %}Members{% endblock %}
+{% block page_title %}Members{% endblock %}
+
+{% block content %}
+<div class="card glass">
+  <div class="card-header">
+    <h3><i class="bi bi-people-fill"></i> All Members</h3>
+    <div class="header-actions">
+      <form method="GET" class="search-form">
+        <input type="text" name="search" placeholder="Search members..." value="{{ search }}" class="search-input">
+        <button type="submit" class="btn-search"><i class="bi bi-search"></i></button>
+      </form>
+      <button class="btn-primary" onclick="document.getElementById('addMemberModal').classList.add('open')">
+        <i class="bi bi-plus-lg"></i> Add Member
+      </button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Avatar</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Email</th>
+          <th>Links</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in members %}
+        <tr>
+          <td>
+            {% if member.avatar %}
+            <img src="{{ url_for('static', filename=member.avatar) }}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:block">
+            {% else %}
+            <div class="member-avatar-sm" style="background:linear-gradient(135deg,{{ ['#6c5ce7','#a29bfe','#fd79a8','#4facfe','#43e97b','#fa709a'][member.id % 6] }},{{ ['#a29bfe','#6c5ce7','#f5576c','#00f2fe','#38f9d7','#fee140'][member.id % 6] }})">
+              {{ member.name[:2].upper() }}
+            </div>
+            {% endif %}
+          </td>
+          <td><strong>{{ member.name }}</strong></td>
+          <td>{{ member.role }}</td>
+          <td>{{ member.email }}</td>
+          <td>
+            {% if member.linkedin_url %}<a href="{{ member.linkedin_url }}" target="_blank" class="btn-icon view" title="LinkedIn" style="width:28px;height:28px;font-size:12px"><i class="bi bi-linkedin"></i></a>{% endif %}
+            {% if member.github_url %}<a href="{{ member.github_url }}" target="_blank" class="btn-icon view" title="GitHub" style="width:28px;height:28px;font-size:12px"><i class="bi bi-github"></i></a>{% endif %}
+            {% if not member.linkedin_url and not member.github_url %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td><span class="badge {{ member.status }}">{{ member.status }}</span></td>
+          <td class="text-muted">{{ member.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="actions-cell">
+            <button class="btn-icon edit" onclick='editMember({{ member.id }}, {{ member.name|tojson }}, {{ member.role|tojson }}, {{ member.status|tojson }}, {{ member.linkedin_url|tojson }}, {{ member.github_url|tojson }}, {{ (member.avatar or "")|tojson }})' title="Edit"><i class="bi bi-pencil"></i></button>
+            <form method="POST" action="{{ url_for('admin.delete_member', id=member.id) }}" style="display:inline" onsubmit="return confirm('Delete this member?')">
+              <button type="submit" class="btn-icon delete" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted">No members found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer">
+    <div class="pagination">
+      {% if pagination.has_prev %}
+        <a href="{{ url_for('admin.members', page=pagination.prev_num, search=search) }}" class="page-link"><i class="bi bi-chevron-left"></i></a>
+      {% endif %}
+      {% for p in pagination.iter_pages() %}
+        {% if p %}
+          <a href="{{ url_for('admin.members', page=p, search=search) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+        {% else %}
+          <span class="page-link dots">...</span>
+        {% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}
+        <a href="{{ url_for('admin.members', page=pagination.next_num, search=search) }}" class="page-link"><i class="bi bi-chevron-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-overlay" id="addMemberModal">
+  <div class="modal glass">
+    <div class="modal-header">
+      <h3>Add Member</h3>
+      <button type="button" class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('open')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form method="POST" action="{{ url_for('admin.add_member') }}" enctype="multipart/form-data" class="modal-form">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" name="name" required placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label>Role / Title</label>
+        <input type="text" name="role" required placeholder="e.g. Full-Stack Developer">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status">
+          <option value="online">Online</option>
+          <option value="idle">Idle</option>
+          <option value="offline">Offline</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>LinkedIn URL</label>
+          <input type="url" name="linkedin_url" placeholder="https://linkedin.com/in/...">
+        </div>
+        <div class="form-group">
+          <label>GitHub URL</label>
+          <input type="url" name="github_url" placeholder="https://github.com/...">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Profile Image</label>
+        <input type="file" name="avatar" accept="image/*">
+      </div>
+      <button type="submit" class="btn-primary w-full"><i class="bi bi-plus-lg"></i> Add Member</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editMemberModal">
+  <div class="modal glass">
+    <div class="modal-header">
+      <h3>Edit Member</h3>
+      <button type="button" class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('open')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form method="POST" action="" id="editMemberForm" enctype="multipart/form-data" class="modal-form">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" name="name" id="editName" required>
+      </div>
+      <div class="form-group">
+        <label>Role / Title</label>
+        <input type="text" name="role" id="editRole" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>LinkedIn URL</label>
+          <input type="url" name="linkedin_url" id="editLinkedin" placeholder="https://linkedin.com/in/...">
+        </div>
+        <div class="form-group">
+          <label>GitHub URL</label>
+          <input type="url" name="github_url" id="editGithub" placeholder="https://github.com/...">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" id="editStatus">
+          <option value="online">Online</option>
+          <option value="idle">Idle</option>
+          <option value="offline">Offline</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Profile Image</label>
+        <div id="editAvatarPreview" style="margin-bottom:8px;display:none">
+          <img src="" alt="Current avatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--border-color)">
+        </div>
+        <input type="file" name="avatar" accept="image/*">
+      </div>
+      <button type="submit" class="btn-primary w-full"><i class="bi bi-check-lg"></i> Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function editMember(id, name, role, status, linkedin_url, github_url, avatar) {
+  document.getElementById('editName').value = name;
+  document.getElementById('editRole').value = role;
+  document.getElementById('editStatus').value = status;
+  document.getElementById('editLinkedin').value = linkedin_url || '';
+  document.getElementById('editGithub').value = github_url || '';
+  document.getElementById('editMemberForm').action = '{{ url_for("admin.edit_member", id=0) }}'.replace('0', id);
+  var preview = document.getElementById('editAvatarPreview');
+  if (avatar) {
+    preview.style.display = 'block';
+    preview.querySelector('img').src = '{{ url_for("static", filename="") }}' + avatar;
+  } else {
+    preview.style.display = 'none';
+  }
+  document.getElementById('editMemberModal').classList.add('open');
+}
+</script>
+{% endblock %}

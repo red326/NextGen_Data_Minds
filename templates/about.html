@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}About - NextGen Data Minds{% endblock %}
+{% block description %}Learn about NextGen Data Minds - our mission, vision, and the team behind the community.{% endblock %}
+
+{% block content %}
+<section class="hero" style="min-height:60vh;padding-top:140px">
+  <div class="hero-bg">
+    <canvas id="starfield"></canvas>
+  </div>
+  <div class="hero-content">
+    <div class="badge"><i class="fas fa-info-circle"></i> About Us</div>
+    <h1>About <span class="gradient-text">Data Minds</span></h1>
+    <p>We are a student-led tech community dedicated to fostering collaboration, learning, and innovation.</p>
+  </div>
+</section>
+
+<section class="features">
+  <div class="section-header">
+    <span class="section-badge">Our Mission</span>
+    <h2>Empowering the Next <span class="gradient-text">Generation</span></h2>
+    <p>We believe in the power of community-driven learning and peer-to-peer collaboration.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
+      <h3>Our Mission</h3>
+      <p>To create an inclusive platform where students can learn, build, and grow together through shared knowledge and hands-on projects.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-eye"></i></div>
+      <h3>Our Vision</h3>
+      <p>A world where every student has access to a supportive tech community that accelerates their learning and career growth.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-handshake"></i></div>
+      <h3>Our Values</h3>
+      <p>Collaboration, inclusivity, innovation, and continuous learning are at the heart of everything we do.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="section-header">
+    <span class="section-badge">Why Data Minds</span>
+    <h2>What We <span class="gradient-text">Offer</span></h2>
+    <p>Discover the tools and opportunities waiting for you.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-comments"></i></div>
+      <h3>Real-time Discussions</h3>
+      <p>Engage in vibrant conversations with members across time zones.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-code-branch"></i></div>
+      <h3>Collaborative Workspaces</h3>
+      <p>Build together with shared projects, code reviews, and pair programming.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-calendar-days"></i></div>
+      <h3>Exclusive Events</h3>
+      <p>Access workshops, hackathons, and meetups with industry leaders.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-rocket"></i></div>
+      <h3>Growth Resources</h3>
+      <p>Learn from curated content, mentorship programs, and skill paths.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-content">
+    <h2>Ready to <span class="gradient-text">Join</span> the Community?</h2>
+    <p>Become part of a thriving community where your ideas matter.</p>
+    <div class="cta-actions">
+      <button class="btn-primary btn-lg join-btn" type="button">Join Us <i class="fas fa-arrow-right"></i></button>
+      <a href="{{ url_for('home.events') }}" class="btn-outline btn-lg light">See Events</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

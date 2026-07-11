@@ -1,0 +1,61 @@
+{% extends "admin/layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card glass">
+    <div class="stat-icon members"><i class="bi bi-people"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_members }}</span>
+      <span class="stat-label">Total Members</span>
+    </div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-icon events"><i class="bi bi-calendar"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_events }}</span>
+      <span class="stat-label">Total Events</span>
+    </div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-icon activity"><i class="bi bi-calendar-check"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_rsvps }}</span>
+      <span class="stat-label">Total RSVPs</span>
+    </div>
+  </div>
+</div>
+
+
+<div class="card glass" style="margin-top: 24px;">
+  <div class="card-header">
+    <h3><i class="bi bi-person-plus"></i> Recent Members</h3>
+    <a href="{{ url_for('admin.members') }}" class="card-link">View All</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in recent_members %}
+        <tr>
+          <td><strong>{{ member.name }}</strong></td>
+          <td>{{ member.role }}</td>
+          <td><span class="badge {{ member.status }}">{{ member.status }}</span></td>
+          <td class="text-muted">{{ member.created_at.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">No members yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

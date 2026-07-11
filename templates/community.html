@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Community - NextGen Data Minds{% endblock %}
+{% block description %}Join the NextGen Data Minds community - learn, build projects, attend events, and grow with peers.{% endblock %}
+
+{% block content %}
+<section class="hero" style="min-height:50vh;padding-top:140px">
+  <div class="hero-bg">
+    <canvas id="starfield"></canvas>
+  </div>
+  <div class="hero-content">
+    <div class="badge"><i class="fas fa-users"></i> Our Community</div>
+    <h1>Built for <span class="gradient-text">Creators</span></h1>
+    <p>Everything you need to build, share, and grow with your community.</p>
+  </div>
+</section>
+
+<section class="features">
+  <div class="section-header">
+    <span class="section-badge">Why Data Minds</span>
+    <h2>What We <span class="gradient-text">Offer</span></h2>
+    <p>Discover the tools and opportunities waiting for you.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-comments"></i></div>
+      <h3>Real-time Discussions</h3>
+      <p>Engage in vibrant conversations with members across time zones.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-code-branch"></i></div>
+      <h3>Collaborative Workspaces</h3>
+      <p>Build together with shared projects, code reviews, and pair programming.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-calendar-days"></i></div>
+      <h3>Exclusive Events</h3>
+      <p>Access workshops, hackathons, and meetups with industry leaders.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-rocket"></i></div>
+      <h3>Growth Resources</h3>
+      <p>Learn from curated content, mentorship programs, and skill paths.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-content">
+    <h2>Ready to <span class="gradient-text">Join</span> the Community?</h2>
+    <p>Become part of a thriving community where your ideas matter.</p>
+    <div class="cta-actions">
+      <button class="btn-primary btn-lg join-btn" type="button">Join Us <i class="fas fa-arrow-right"></i></button>
+      <a href="{{ url_for('home.events') }}" class="btn-outline btn-lg light">See Events</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}NextGen Data Minds{% endblock %}
+{% block description %}NextGen Data Minds is a student tech community for learning, building projects, attending events, and growing with peers.{% endblock %}
+
+{% block content %}
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <canvas id="starfield"></canvas>
+  </div>
+  <div class="hero-content">
+    <div class="badge"><i class="fas fa-bolt"></i> Welcome to Data Minds</div>
+    <h1>Build <span class="gradient-text">Skills</span>,<br>Join a <span class="gradient-text">Community</span></h1>
+    <p>Connect with like-minded tech enthusiasts, learn together, and work on real-world projects.</p>
+    <div class="hero-actions">
+      <button class="btn-primary btn-lg join-btn" type="button"><span>Get Started</span> <i class="fas fa-arrow-right"></i></button>
+      <a href="{{ url_for('home.events') }}" class="btn-play"><span class="play-icon"><i class="fas fa-play"></i></span> See Events</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num" data-target="{{ settings.get('user_count', member_count)|int }}">0</span><p>Users</p></div>
+      <div class="stat-item"><span class="stat-num" data-target="{{ application_count }}">0</span><p>Applications</p></div>
+      <div class="stat-item"><span class="stat-num" data-target="{{ event_count }}">0</span><p>Events</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="community">
+  <div class="section-header">
+    <span class="section-badge">Why Data Minds</span>
+    <h2>Built for <span class="gradient-text">Creators</span></h2>
+    <p>Everything you need to build, share, and grow with your community.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card" data-delay="0">
+      <div class="feature-icon"><i class="fas fa-comments"></i></div>
+      <h3>Real-time Discussions</h3>
+      <p>Engage in vibrant conversations with members across time zones.</p>
+    </div>
+    <div class="feature-card" data-delay="100">
+      <div class="feature-icon"><i class="fas fa-code-branch"></i></div>
+      <h3>Collaborative Workspaces</h3>
+      <p>Build together with shared projects, code reviews, and pair programming.</p>
+    </div>
+    <div class="feature-card" data-delay="200">
+      <div class="feature-icon"><i class="fas fa-calendar-days"></i></div>
+      <h3>Exclusive Events</h3>
+      <p>Access workshops, hackathons, and meetups with industry leaders.</p>
+    </div>
+    <div class="feature-card" data-delay="300">
+      <div class="feature-icon"><i class="fas fa-rocket"></i></div>
+      <h3>Growth Resources</h3>
+      <p>Learn from curated content, mentorship programs, and skill paths.</p>
+    </div>
+  </div>
+</section>
+
+<section class="members" id="members">
+  <div class="section-header">
+    <span class="section-badge">Our Community</span>
+    <h2>Meet Amazing <span class="gradient-text">Members</span></h2>
+    <p>From beginners to industry experts, everyone finds their place here.</p>
+  </div>
+  <div class="members-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    {% for member in members %}
+    <div class="member-card" style="padding:28px 20px;position:relative;text-align:center">
+      <div class="member-avatar-wrap" style="width:72px;height:72px;font-size:26px;margin:0 auto 16px;background:linear-gradient(135deg,{{ ['#f093fb','#4facfe','#43e97b','#fa709a','#a18cd1','#ffecd2'][loop.index0 % 6] }},{{ ['#f5576c','#00f2fe','#38f9d7','#fee140','#fbc2eb','#fcb69f'][loop.index0 % 6] }})">
+        {% if member.avatar %}
+        <img src="{{ url_for('static', filename=member.avatar) }}" alt="{{ member.name }}">
+        {% else %}
+        <span>{{ member.name[:2].upper() }}</span>
+        {% endif %}
+        <span class="member-status-badge {{ member.status }}" style="width:14px;height:14px;border-width:2px;bottom:2px;right:2px"></span>
+      </div>
+      <h4>{{ member.name }}</h4>
+      <p style="font-size:13px;color:var(--accent-2);margin-bottom:12px;font-weight:500">{{ member.role }}</p>
+      {% if member.linkedin_url or member.github_url %}
+      <div style="display:flex;justify-content:center;gap:8px;padding-top:12px;border-top:1px solid var(--border-color)">
+        {% if member.linkedin_url %}
+        <a href="{{ member.linkedin_url }}" target="_blank" class="linkedin" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-muted);border:1px solid var(--border-color);text-decoration:none;transition:all 0.3s ease" onmouseover="this.style.background='#0A66C2';this.style.borderColor='#0A66C2';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.borderColor='';this.style.color='var(--text-muted)'"><i class="fab fa-linkedin-in"></i></a>
+        {% endif %}
+        {% if member.github_url %}
+        <a href="{{ member.github_url }}" target="_blank" class="github" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-muted);border:1px solid var(--border-color);text-decoration:none;transition:all 0.3s ease" onmouseover="this.style.background='#333';this.style.borderColor='#333';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.borderColor='';this.style.color='var(--text-muted)'"><i class="fab fa-github"></i></a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:60px 0">No members yet. Be the first to join!</p>
+    {% endfor %}
+  </div>
+  <div class="section-footer"><a href="{{ url_for('home.members') }}" class="btn-outline" type="button">View All Members <i class="fas fa-arrow-right"></i></a></div>
+</section>
+
+<section class="events" id="events">
+  <div class="section-header">
+    <span class="section-badge">Upcoming</span>
+    <h2>Community <span class="gradient-text">Events</span></h2>
+    <p>Don't miss out on these exciting gatherings.</p>
+  </div>
+  <div class="events-grid">
+    {% for event in events %}
+    <div class="event-card {% if event.featured %}featured{% endif %}" data-event-id="{{ event.id }}">
+      {% if event.featured %}<div class="event-corner"><i class="fas fa-star"></i></div>{% endif %}
+      <div class="event-card-image">
+        {% if event.banner %}
+        <img src="{{ url_for('static', filename=event.banner) }}" alt="{{ event.title }}" loading="lazy">
+        {% else %}
+        <div class="event-card-placeholder">
+          <i class="fas fa-calendar-alt"></i>
+        </div>
+        {% endif %}
+        <div class="event-date-badge">
+          <span class="event-date-day">{{ event.date.day }}</span>
+          <span class="event-date-month">{{ event.date.strftime('%b').upper() }}</span>
+        </div>
+      </div>
+      <div class="event-card-body">
+        <div class="event-card-tags">
+          <span class="event-tag">{{ event.tag or event.type or 'Event' }}</span>
+          {% if event.attendees > 0 %}
+          <span class="event-attendees"><i class="fas fa-users"></i> {{ event.attendees }} attending</span>
+          {% endif %}
+        </div>
+        <h3 class="event-card-title">{{ event.title }}</h3>
+        <p class="event-card-time"><i class="fas fa-clock"></i> {{ event.time or 'All day' }}</p>
+        <button class="btn-primary join-btn" type="button">RSVP Now <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+    {% else %}
+    <p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:60px 0">No events scheduled yet. Check back soon!</p>
+    {% endfor %}
+  </div>
+</section>
+
+
+<section class="cta">
+  <div class="cta-content">
+    <h2>Ready to <span class="gradient-text">Join</span> the Movement?</h2>
+    <p>Become part of a thriving community where your ideas matter.</p>
+    <div class="cta-actions">
+      <button class="btn-primary btn-lg join-btn" type="button">Join Us <i class="fas fa-arrow-right"></i></button>
+      <a href="{{ url_for('home.about') }}" class="btn-outline btn-lg light">Learn More</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

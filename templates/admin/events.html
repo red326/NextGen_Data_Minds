@@ -1,0 +1,224 @@
+{% extends "admin/layout.html" %}
+{% block title %}Events{% endblock %}
+{% block page_title %}Events{% endblock %}
+
+{% block content %}
+<div class="card glass">
+  <div class="card-header">
+    <h3><i class="bi bi-calendar-event-fill"></i> All Events</h3>
+    <button class="btn-primary" onclick="document.getElementById('addEventModal').classList.add('open')">
+      <i class="bi bi-plus-lg"></i> Create Event
+    </button>
+  </div>
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Title</th>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Tag</th>
+          <th>Attendees</th>
+          <th>Featured</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>
+            {% if event.banner %}
+            <img src="{{ url_for('static', filename=event.banner) }}" alt="" style="width:60px;height:40px;object-fit:cover;border-radius:6px;display:block">
+            {% else %}
+            <span style="font-size:11px;color:var(--text-muted)">No image</span>
+            {% endif %}
+          </td>
+          <td><strong>{{ event.title }}</strong></td>
+          <td>{{ event.date.strftime('%b %d, %Y') }}</td>
+          <td>{{ event.type or '-' }}</td>
+          <td>{% if event.tag %}<span class="badge tag">{{ event.tag }}</span>{% else %}-{% endif %}</td>
+          <td>{{ event.attendees }}</td>
+          <td>{% if event.featured %}<i class="bi bi-star-fill" style="color:#fbbf24"></i>{% else %}-{% endif %}</td>
+          <td class="actions-cell">
+            <button class="btn-icon edit" onclick='editEvent({{ event.id }}, {{ event.title|tojson }}, {{ event.description|tojson }}, {{ event.date.isoformat()|tojson }}, {{ (event.time or "")|tojson }}, {{ (event.type or "")|tojson }}, {{ (event.tag or "")|tojson }}, {{ event.featured|tojson }}, {{ (event.banner or "")|tojson }})' title="Edit"><i class="bi bi-pencil"></i></button>
+            <form method="POST" action="{{ url_for('admin.delete_event', id=event.id) }}" style="display:inline" onsubmit="return confirm('Delete this event?')">
+              <button type="submit" class="btn-icon delete" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted">No events created yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer">
+    <div class="pagination">
+      {% if pagination.has_prev %}
+        <a href="{{ url_for('admin.events', page=pagination.prev_num) }}" class="page-link"><i class="bi bi-chevron-left"></i></a>
+      {% endif %}
+      {% for p in pagination.iter_pages() %}
+        {% if p %}
+          <a href="{{ url_for('admin.events', page=p) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+        {% else %}
+          <span class="page-link dots">...</span>
+        {% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}
+        <a href="{{ url_for('admin.events', page=pagination.next_num) }}" class="page-link"><i class="bi bi-chevron-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-overlay" id="addEventModal">
+  <div class="modal glass">
+    <div class="modal-header">
+      <h3>Create Event</h3>
+      <button type="button" class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('open')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form method="POST" action="{{ url_for('admin.add_event') }}" enctype="multipart/form-data" class="modal-form">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" required placeholder="Event title">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="3" placeholder="Event description"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="date" required>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="text" name="time" placeholder="e.g. 10:00 AM">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Type</label>
+          <select name="type">
+            <option value="">Select type</option>
+            <option value="Virtual">Virtual</option>
+            <option value="In-Person">In-Person</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tag</label>
+          <select name="tag">
+            <option value="">Select tag</option>
+            <option value="Workshop">Workshop</option>
+            <option value="Conference">Conference</option>
+            <option value="Hackathon">Hackathon</option>
+            <option value="Meetup">Meetup</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Attendees</label>
+          <input type="number" name="attendees" min="0" value="0" placeholder="Number of attendees">
+        </div>
+        <div class="form-group checkbox-group" style="align-self:flex-end;padding-bottom:4px">
+          <input type="checkbox" name="featured" id="addFeatured">
+          <label for="addFeatured">Featured Event</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Banner Image</label>
+        <input type="file" name="banner" accept="image/*">
+      </div>
+      <button type="submit" class="btn-primary w-full"><i class="bi bi-plus-lg"></i> Create Event</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editEventModal">
+  <div class="modal glass">
+    <div class="modal-header">
+      <h3>Edit Event</h3>
+      <button type="button" class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('open')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form method="POST" action="" id="editEventForm" enctype="multipart/form-data" class="modal-form">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" id="editTitle" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" id="editDescription" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="date" id="editDate">
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="text" name="time" id="editTime" placeholder="e.g. 10:00 AM">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Type</label>
+          <select name="type" id="editType">
+            <option value="">Select type</option>
+            <option value="Virtual">Virtual</option>
+            <option value="In-Person">In-Person</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tag</label>
+          <select name="tag" id="editTag">
+            <option value="">Select tag</option>
+            <option value="Workshop">Workshop</option>
+            <option value="Conference">Conference</option>
+            <option value="Hackathon">Hackathon</option>
+            <option value="Meetup">Meetup</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" name="featured" id="editFeatured">
+        <label for="editFeatured">Featured Event</label>
+      </div>
+      <div class="form-group">
+        <label>Banner Image</label>
+        <div id="editBannerPreview" style="margin-bottom:8px;display:none">
+          <img src="" alt="Current banner" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color)">
+        </div>
+        <input type="file" name="banner" accept="image/*">
+      </div>
+      <button type="submit" class="btn-primary w-full"><i class="bi bi-check-lg"></i> Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function editEvent(id, title, description, date, time, type, tag, featured, banner) {
+  document.getElementById('editTitle').value = title;
+  document.getElementById('editDescription').value = description;
+  document.getElementById('editDate').value = date;
+  document.getElementById('editTime').value = time;
+  document.getElementById('editType').value = type;
+  document.getElementById('editTag').value = tag;
+  document.getElementById('editFeatured').checked = featured;
+  document.getElementById('editEventForm').action = '{{ url_for("admin.edit_event", id=0) }}'.replace('0', id);
+  var preview = document.getElementById('editBannerPreview');
+  if (banner) {
+    preview.style.display = 'block';
+    preview.querySelector('img').src = '{{ url_for("static", filename="") }}' + banner;
+  } else {
+    preview.style.display = 'none';
+  }
+  document.getElementById('editEventModal').classList.add('open');
+}
+</script>
+{% endblock %}
