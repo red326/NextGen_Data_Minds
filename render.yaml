@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: nextgen-data-minds
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nextgen-data-minds-db
+          property: connectionString
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_EMAIL
+        value: admin@nextgendataminds.com
+      - key: ADMIN_PASSWORD
+        value: admin123
+
+databases:
+  - name: nextgen-data-minds-db
+    databaseName: nextgen_data_minds
+    plan: free

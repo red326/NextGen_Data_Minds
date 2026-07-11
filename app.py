@@ -1,8 +1,18 @@
 import os
+import logging
+from dotenv import load_dotenv
 from flask import Flask
 from flask_login import LoginManager
 from config import Config
 from models import db, Admin, Setting
+
+load_dotenv()
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 login_manager = LoginManager()
 login_manager.login_view = 'admin.login'
@@ -35,6 +45,8 @@ def create_app():
     app.register_blueprint(home_bp)
     app.register_blueprint(admin_bp)
 
+    _check_required_env_vars()
+
     @app.context_processor
     def inject_globals():
         admin = Admin.query.first()
@@ -45,21 +57,56 @@ def create_app():
         )
 
     with app.app_context():
-        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-        db.create_all()
-        if not Admin.query.first():
-            admin = Admin(
-                username=os.environ.get('ADMIN_USERNAME', 'admin'),
-                email=os.environ.get('ADMIN_EMAIL', 'admin@nextgendataminds.com'),
-            )
-            admin.set_password(os.environ.get('ADMIN_PASSWORD', 'admin123'))
-            db.session.add(admin)
-        for key, value in DEFAULT_SETTINGS.items():
-            if not Setting.query.filter_by(key=key).first():
-                db.session.add(Setting(key=key, value=value))
-        db.session.commit()
+        _init_upload_folder(app)
+        _init_database()
+        _init_settings()
 
     return app
+
+
+def _check_required_env_vars():
+    required = {
+        'SECRET_KEY': Config.SECRET_KEY,
+        'DATABASE_URL': os.environ.get('DATABASE_URL'),
+        'ADMIN_USERNAME': os.environ.get('ADMIN_USERNAME'),
+        'ADMIN_EMAIL': os.environ.get('ADMIN_EMAIL'),
+        'ADMIN_PASSWORD': os.environ.get('ADMIN_PASSWORD'),
+    }
+    for name, value in required.items():
+        if not value:
+            logger.warning("Environment variable %s is not set -- using default for local development", name)
+
+
+def _init_upload_folder(app):
+    try:
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+        logger.info("Upload folder ready at %s", app.config["UPLOAD_FOLDER"])
+    except OSError as exc:
+        logger.error("Failed to create upload folder %s: %s", app.config["UPLOAD_FOLDER"], exc)
+
+
+def _init_database():
+    try:
+        db.create_all()
+        logger.info("Database tables created successfully")
+    except Exception as exc:
+        logger.error("Database connection failed: %s", exc)
+        raise
+
+
+def _init_settings():
+    if not Admin.query.first():
+        admin = Admin(
+            username=os.environ.get('ADMIN_USERNAME', 'admin'),
+            email=os.environ.get('ADMIN_EMAIL', 'admin@nextgendataminds.com'),
+        )
+        admin.set_password(os.environ.get('ADMIN_PASSWORD', 'admin123'))
+        db.session.add(admin)
+        logger.info("Default admin account created: %s", admin.username)
+    for key, value in DEFAULT_SETTINGS.items():
+        if not Setting.query.filter_by(key=key).first():
+            db.session.add(Setting(key=key, value=value))
+    db.session.commit()
 
 
 @login_manager.user_loader
@@ -69,4 +116,8 @@ def load_user(user_id):
 
 if __name__ == '__main__':
     app = create_app()
-    app.run(debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False,
+    )
